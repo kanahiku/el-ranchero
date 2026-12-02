@@ -295,10 +295,10 @@ export function portableTextToContentBlocks(body: SanityPortableBlock[] | null |
     if (block._type === 'table') {
       flushList();
       flushFaqSection();
-      let headerRow = (block.headerRow ?? []).filter(Boolean);
+      let headerRow = (block.headerRow ?? []).map((cell) => (cell ?? '').trim());
       let rows = block.rows ?? [];
-      if (headerRow.length < 2 && rows[0]?.cells && rows[0].cells.length >= 2) {
-        headerRow = rows[0].cells;
+      if ((headerRow.length < 2 || headerRow.every((cell) => !cell)) && rows[0]?.cells && rows[0].cells.length >= 2) {
+        headerRow = rows[0].cells.map((cell) => (cell ?? '').trim());
         rows = rows.slice(1);
       }
       if (headerRow.length < 2) return;
@@ -311,6 +311,18 @@ export function portableTextToContentBlocks(body: SanityPortableBlock[] | null |
           _key: row._key || `row-${ri}`,
           cells: row.cells ?? [],
         })),
+      });
+      return;
+    }
+
+    if (block._type === 'mapEmbed' && block.src?.trim()) {
+      flushList();
+      flushFaqSection();
+      result.push({
+        _type: 'mapEmbed',
+        _key: key,
+        src: block.src.trim(),
+        ...(block.title?.trim() ? { title: block.title.trim() } : {}),
       });
       return;
     }

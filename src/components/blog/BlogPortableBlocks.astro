@@ -142,6 +142,21 @@ const contentBlocks = post.contentBlocks ?? [];
       return <BlogInstagramEmbed embed={block} />;
     }
 
+    if (block._type === 'mapEmbed') {
+      return (
+        <div class="my-8 overflow-hidden rounded-lg border border-default/15">
+          <iframe
+            src={block.src}
+            title={block.title || 'Google Map'}
+            class="w-full h-[380px] md:h-[450px] border-0"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      );
+    }
+
     if (block._type === 'button') {
       return (
         <p class="mt-6">

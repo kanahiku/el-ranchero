@@ -339,6 +339,21 @@ export const blogPost = defineType({
         }),
         defineArrayMember({
           type: 'object',
+          name: 'mapEmbed',
+          title: 'Google Map embed',
+          fields: [
+            defineField({ name: 'src', title: 'Embed URL', type: 'url', validation: (r) => r.required() }),
+            defineField({ name: 'title', title: 'Map title', type: 'string' }),
+          ],
+          preview: {
+            select: { title: 'title', subtitle: 'src' },
+            prepare({ title, subtitle }: { title?: string; subtitle?: string }) {
+              return { title: title || 'Google Map', subtitle };
+            },
+          },
+        }),
+        defineArrayMember({
+          type: 'object',
           name: 'faq',
           title: 'FAQ section',
           fields: [

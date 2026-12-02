@@ -299,7 +299,8 @@ export type BlogContentBlock =
   | BlogContentButton
   | BlogContentFaq
   | BlogContentYelpReview
-  | BlogContentInstagramEmbed;
+  | BlogContentInstagramEmbed
+  | BlogContentMapEmbed;
 
 export interface BlogContentParagraph {
   _type: 'paragraph';
@@ -391,6 +392,13 @@ export interface BlogContentInstagramEmbed {
   _key: string;
   permalink: string;
   caption: string;
+}
+
+export interface BlogContentMapEmbed {
+  _type: 'mapEmbed';
+  _key: string;
+  src: string;
+  title?: string;
 }
 
 // ─── Testimonials ─────────────────────────────────────────────────────────────
