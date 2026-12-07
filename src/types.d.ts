@@ -224,6 +224,8 @@ export interface Hero extends Omit<Headline, 'classes'>, Omit<Widget, 'isDark' |
   hideImage?: boolean;
   /** `variant="split-dark"` only — use `contain` when the full image must stay visible. */
   imageFit?: 'cover' | 'contain';
+  /** `variant="overlay"` only — hero fills exactly the first fold (viewport minus banner + navbar). See .cursor/rules/hero-first-fold.mdc. */
+  fillViewport?: boolean;
 }
 
 export interface Team extends Omit<Headline, 'classes'>, Widget {

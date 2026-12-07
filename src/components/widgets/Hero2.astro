@@ -36,6 +36,7 @@ const {
   withImage = false,
   hideImage = false,
   imageFit = 'cover',
+  fillViewport = false,
   id,
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
@@ -51,6 +52,23 @@ const isChrome = isOverlay || isPage || isSplitDark;
 const hasStats = variant === 'overlay' && Astro.slots.has('stats');
 const hasNav = Astro.slots.has('nav');
 const keepHomeHeroImage = id === 'home-hero';
+// First-fold mode (hero-first-fold rule): overlay photo hero fills viewport minus banner + navbar.
+const fillFold = fillViewport && isPhotoOverlay;
+// --hero-offset = everything above the hero (announcement banner + navbar), measured live.
+const foldOffsetScript = `(function () {
+  var set = function () {
+    var hero = document.querySelector('[data-home-hero]');
+    if (!hero) return;
+    var top = Math.round(hero.getBoundingClientRect().top + window.scrollY);
+    document.documentElement.style.setProperty('--hero-offset', top + 'px');
+  };
+  set();
+  if (window.__heroOffsetBound) return;
+  window.__heroOffsetBound = true;
+  window.addEventListener('resize', set);
+  window.addEventListener('load', set);
+  document.addEventListener('astro:page-load', set);
+})();`;
 const showSplitDarkImage = isSplitDark && !hideImage;
 
 const wordAlignClass = {
@@ -92,11 +110,14 @@ const isLocalOverlayImage =
         isWords && 'min-h-[520px] md:h-[579px] md:min-h-[579px]',
         isTitle && 'min-h-[320px] md:h-[450px] md:min-h-[450px]',
         isPage && 'min-h-[480px] md:min-h-[629px]',
-        isPhotoOverlay && 'min-h-[520px] md:h-[760px]',
+        isPhotoOverlay && !fillFold && 'min-h-[520px] md:h-[760px]',
+        fillFold &&
+          'min-h-[max(520px,calc(100svh_-_var(--hero-offset,135px)))] md:min-h-0 md:h-[max(560px,calc(100svh_-_var(--hero-offset,135px)))]',
         isSplitDark && 'bg-section-dark',
         showSplitDarkImage && 'min-h-[560px] md:min-h-[740px]',
       ]}
       {...(id ? { id } : {})}
+      {...(fillFold ? { 'data-home-hero': true } : {})}
     >
       {isOverlay && (
         <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
@@ -161,7 +182,9 @@ const isLocalOverlayImage =
               ? 'px-5 py-0 sm:px-8 md:px-16'
               : 'px-5 sm:px-8 md:pl-16 md:pr-0 py-0'
             : isPhotoOverlay
-              ? 'px-5 py-10 sm:px-8 md:px-16 md:py-16'
+              ? fillFold
+                ? 'px-5 py-10 sm:px-8 md:px-16 md:py-[clamp(16px,3vh,64px)]'
+                : 'px-5 py-10 sm:px-8 md:px-16 md:py-16'
               : 'px-5 py-6 sm:px-8 md:px-16 lg:py-8',
           isSplitDark ? 'gap-0' : isPhotoOverlay ? 'gap-0' : 'gap-2.5',
         ]}
@@ -328,10 +351,29 @@ const isLocalOverlayImage =
           </div>
         ) : (
           <div class="flex flex-1 flex-col items-start justify-center min-h-0">
-            <div class="flex w-full max-w-[604px] flex-col items-start gap-6">
+            <div
+              class:list={[
+                'flex w-full max-w-[604px] flex-col items-start gap-6',
+                fillFold && 'md:gap-[clamp(12px,2.4vh,24px)]',
+              ]}
+            >
               {tagline && <Heading variant="eyebrow" color="white" html={tagline} />}
-              {title && <Heading variant="h1" color="white" html={title} />}
-              {subtitle && <Text variant="body-lg" color="inherit" class="text-contrast" html={subtitle} />}
+              {title && (
+                <Heading
+                  variant="h1"
+                  color="white"
+                  class={fillFold ? 'md:text-[clamp(40px,7vh,72px)]' : ''}
+                  html={title}
+                />
+              )}
+              {subtitle && (
+                <Text
+                  variant="body-lg"
+                  color="inherit"
+                  class:list={['text-contrast', fillFold && 'md:text-[clamp(13px,2vh,16px)]']}
+                  html={subtitle}
+                />
+              )}
               {content && <Text variant="body-lg" color="inherit" class="text-contrast" html={content} />}
               {actions &&
                 (Array.isArray(actions) ? (
@@ -346,11 +388,17 @@ const isLocalOverlayImage =
 
       {hasStats && (
         <div class="relative bg-stat-band backdrop-blur-[7.5px]">
-          <div class="max-w-container mx-auto px-5 sm:px-8 md:px-16 py-2 md:py-[22px]">
+          <div
+            class:list={[
+              'max-w-container mx-auto px-5 sm:px-8 md:px-16 py-2',
+              fillFold ? 'md:py-[clamp(10px,2vh,22px)]' : 'md:py-[22px]',
+            ]}
+          >
             <slot name="stats" />
           </div>
         </div>
       )}
+      {fillFold && <script is:inline set:html={foldOffsetScript} />}
     </section>
   ) : (
     <HeroSplit

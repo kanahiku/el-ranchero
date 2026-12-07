@@ -32,59 +32,38 @@ const client = createClient({
   token: TOKEN,
 });
 
-const BURRITO_ALT = 'California Burrito with fries, cheese and sour cream';
-const tileDir = 'Events/The Latest from @rancheroevents';
+const B = 'Menu - Breakfast/Explore Our Breakfast Menu';
+const burritoDir = 'Menu - Burritos/Explore Our Burritos';
+const kidsDir = 'Menu - Kids/Explore Our Kids Menu';
 
-// [document _id, type, [[folder/file, field, alt], …]]
-const DOCS = [
+// [menuItem _id, file, alt, upgrade?]  — upgrade = replace an existing lower-res photo
+const ITEMS = [
+  ['menuItem-breakfast-breakfast-taco', `${B}/Breakfast_Taco.jpg`, 'Breakfast taco with eggs'],
+  ['menuItem-breakfast-huevos-rancheros', `${B}/Huevos_Rancheros.jpg`, 'Huevos rancheros plate'],
+  ['menuItem-breakfast-el-americano', `${B}/El_Americano.jpg`, 'Eggs, bacon and potatoes'],
+  ['menuItem-breakfast-breakfast-burrito', `${B}/UPGRADE_Breakfast_Burrito.jpg`, 'Breakfast burrito', true],
+  ['menuItem-breakfast-huevos-con-chorizo', `${B}/UPGRADE_Huevos_con_Chorizo.jpg`, 'Huevos con chorizo', true],
+  ['menuItem-burritos-nino-burrito', `${burritoDir}/Nino_Burrito.jpg`, 'Niño burrito with rice, beans and cheese'],
+  ['menuItem-kids-nino-burrito', `${kidsDir}/Nino_Burrito.jpg`, 'Niño burrito with rice, beans and cheese'],
   [
-    'singleton-events',
-    'eventsContent',
-    [
-      ['Events - Live Concerts/Hero/Hero.jpg', 'concertsHeroImage', 'Band performing on a red stage at El Ranchero'],
-      ['Events - Karaoke Wednesday/Hero/Hero.jpg', 'karaokeHeroImage', 'Couple singing karaoke together'],
-      ['Events - Latin Night/Hero/Hero.jpg', 'latinNightHeroImage', 'Dance floor on Saturday Latin Night'],
-      [`${tileDir}/Instagram_Tile_1_Tejano_Band.jpg`, 'instagramTile1Image', 'Tejano band performing'],
-      [`${tileDir}/Instagram_Tile_2_Karaoke_Night.jpg`, 'instagramTile2Image', 'Friends enjoying karaoke night'],
-      [`${tileDir}/Instagram_Tile_3_Dance_Floor.jpg`, 'instagramTile3Image', 'Dancing under string lights'],
-      [`${tileDir}/Instagram_Tile_4_Taco_Feast.jpg`, 'instagramTile4Image', 'Shared taco feast'],
-      [
-        `${tileDir}/Instagram_Tile_5_Margarita_Toast.jpg`,
-        'instagramTile5Image',
-        'Margarita toast with chips and guacamole',
-      ],
-      [`${tileDir}/Instagram_Tile_6_Birria_Dip.jpg`, 'instagramTile6Image', 'Birria taco dipped in consomé'],
-    ],
+    'menuItem-tacos-veggie-taco',
+    'Menu - Tacos & Birria/Explore Our Tacos/Veggie_Taco.jpg',
+    'Veggie taco with black beans, lettuce and sour cream',
   ],
   [
-    'singleton-about',
-    'aboutContent',
-    [['About/The Murals/The_Murals.jpg', 'muralsImage', 'Mural painted on the wall at Taqueria El Ranchero']],
+    'menuItem-quesadillas-nachos-veggie-quesadilla',
+    'Menu - Quesadillas & Nachos/Explore Our Quesadillas/Veggie_Quesadilla.jpg',
+    'Veggie quesadilla with peppers, mushrooms and cheese',
   ],
   [
-    'singleton-menu-pages',
-    'menuPagesContent',
-    [
-      [
-        'Menu - Appetizers & Sides/Hero/Hero.jpg',
-        'appetizersSidesHeroImage',
-        'Margarita toast with chips and guacamole',
-      ],
-      ['Menu/Featured Dishes From Our Menu/California_Burrito.jpg', 'featuredCaliforniaBurritoImage', BURRITO_ALT],
-    ],
+    'menuItem-entrees-chile-verde',
+    'Menu - Entrees & Fajitas/Explore Our Entrees & Fajitas/Chile_Verde.jpg',
+    'Chile verde pork in tomatillo sauce',
   ],
   [
-    'singleton-locations',
-    'locationsContent',
-    [
-      ['Locations - Wahiawa/Wahiawa Favorites/California_Burrito.jpg', 'wahiawaBurritoImage', BURRITO_ALT],
-      ['Locations - Kapolei/Kapolei Favorites/California_Burrito.jpg', 'kapoleiBurritoImage', BURRITO_ALT],
-    ],
-  ],
-  [
-    'menuItem-burritos-california-burrito',
-    null,
-    [['Menu - Burritos/Explore Our Burritos/California_Burrito.jpg', 'photo', BURRITO_ALT]],
+    'menuItem-drinks-taqueria-el-ranchero-black-diamond-margarita',
+    'Menu - Drinks & Margaritas/Signature Margaritas/Black_Diamond_Margarita.jpg',
+    'Black Diamond margarita made with Maestro Dobel',
   ],
 ];
 
@@ -101,34 +80,86 @@ async function uploadAsset(path) {
   return asset._id;
 }
 
+const BURRITO_ALT = 'California Burrito with fries, cheese and sour cream';
+const tileDir = 'Events/The Latest from @rancheroevents';
+
+// [singleton _id, [[file, field, alt], …]]
+const SINGLETONS = [
+  [
+    'singleton-events',
+    [
+      ['Events - Live Concerts/Hero/Hero.jpg', 'concertsHeroImage', 'Band performing at El Ranchero'],
+      ['Events - Karaoke Wednesday/Hero/Hero.jpg', 'karaokeHeroImage', 'Karaoke Wednesday at El Ranchero'],
+      ['Events - Latin Night/Hero/Hero.jpg', 'latinNightHeroImage', 'Latin Night sign at El Ranchero'],
+      [`${tileDir}/Instagram_Tile_1_Live_Band.jpg`, 'instagramTile1Image', 'Live band performing'],
+      [`${tileDir}/Instagram_Tile_2_Concert_Crowd.jpg`, 'instagramTile2Image', 'Concert crowd'],
+      [`${tileDir}/Instagram_Tile_3_Birria_Dip.jpg`, 'instagramTile3Image', 'Birria taco dipped in consomé'],
+      [`${tileDir}/Instagram_Tile_4_Michelada_and_Margarita.jpg`, 'instagramTile4Image', 'Michelada and margarita'],
+      [`${tileDir}/Instagram_Tile_5_Holiday_Cocktail.jpg`, 'instagramTile5Image', 'Holiday cocktail'],
+      [`${tileDir}/Instagram_Tile_6_Outdoor_Mural.jpg`, 'instagramTile6Image', 'Outdoor mural at El Ranchero'],
+    ],
+  ],
+  ['singleton-about', [['About/The Murals/The_Murals.jpg', 'muralsImage', 'Chalk mural inside Taqueria El Ranchero']]],
+  [
+    'singleton-menu-pages',
+    [
+      ['Menu - Appetizers & Sides/Hero/Hero.jpg', 'appetizersSidesHeroImage', 'Chips, guacamole and salsas'],
+      ['Menu/Featured Dishes From Our Menu/California_Burrito.jpg', 'featuredCaliforniaBurritoImage', BURRITO_ALT],
+    ],
+  ],
+  [
+    'singleton-locations',
+    [
+      ['Locations - Wahiawa/Wahiawa Favorites/California_Burrito.jpg', 'wahiawaBurritoImage', BURRITO_ALT],
+      ['Locations - Kapolei/Kapolei Favorites/California_Burrito.jpg', 'kapoleiBurritoImage', BURRITO_ALT],
+    ],
+  ],
+];
+
 let set = 0;
 let kept = 0;
 
-for (const [id, type, slots] of DOCS) {
-  if (type) await client.createIfNotExists({ _id: id, _type: type });
-  const existing = await client.getDocument(id);
-  if (!existing) {
-    console.warn(`  !  ${id} does not exist — skipped`);
-    continue;
-  }
+for (const [id, slots] of SINGLETONS) {
   const patch = {};
   for (const [rel, field, alt] of slots) {
     const path = join(SOURCE, rel);
     if (!existsSync(path)) {
-      console.warn(`  !  ${rel} not found — ${id}.${field} left empty`);
-      continue;
-    }
-    if (!FORCE && existing[field]?.asset?._ref) {
-      kept++;
+      console.warn(`  !  ${rel} not found`);
       continue;
     }
     const assetId = await uploadAsset(path);
     patch[field] = { _type: 'image', asset: { _type: 'reference', _ref: assetId }, alt };
   }
-  const n = Object.keys(patch).length;
-  if (n) await client.patch(id).set(patch).commit();
-  set += n;
-  console.log(`  ✓  ${id.padEnd(40)} ${n} set`);
+  await client.patch(id).set(patch).commit();
+  set += Object.keys(patch).length;
+  console.log(`  ✓  ${id} ${Object.keys(patch).length}`);
 }
 
-console.log(`\nDone — ${set} fields set, ${kept} kept, ${assetCache.size} unique assets.\n`);
+// Menu items — new photos replace whatever is there (fresh client photos supersede old ones).
+ITEMS.unshift(['menuItem-burritos-california-burrito', `${burritoDir}/California_Burrito.jpg`, BURRITO_ALT, true]);
+
+for (const [id, rel, alt, upgrade] of ITEMS) {
+  const path = join(SOURCE, rel);
+  if (!existsSync(path)) {
+    console.warn(`  !  ${rel} not found — ${id} skipped`);
+    continue;
+  }
+  const existing = await client.getDocument(id);
+  if (!existing) {
+    console.warn(`  !  ${id} does not exist — skipped`);
+    continue;
+  }
+  if (!FORCE && !upgrade && existing.photo?.asset?._ref) {
+    kept++;
+    continue;
+  }
+  const assetId = await uploadAsset(path);
+  await client
+    .patch(id)
+    .set({ photo: { _type: 'image', asset: { _type: 'reference', _ref: assetId }, alt } })
+    .commit();
+  set++;
+  console.log(`  ✓  ${id}`);
+}
+
+console.log(`\nDone — ${set} photos set, ${kept} kept, ${assetCache.size} unique assets.\n`);

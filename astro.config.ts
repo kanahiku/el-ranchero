@@ -30,6 +30,8 @@ const isrBypassToken = process.env.ISR_BYPASS_TOKEN || 'dev-isr-bypass-token-32-
 
 export default defineConfig({
   output: 'server',
+  // No trailing slashes anywhere: links, canonicals, sitemap (matches vercel.json + site.ts).
+  trailingSlash: 'never',
   adapter: vercel({
     edgeMiddleware: true,
     isr: {
