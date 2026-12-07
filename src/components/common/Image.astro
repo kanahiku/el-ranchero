@@ -132,8 +132,11 @@ const fetchPriorityAttr = attrs.fetchpriority ?? (priority ? 'high' : undefined)
 const decodingAttr = attrs.decoding ?? 'async';
 const loadAttrs = { loading: loadingAttr, fetchpriority: fetchPriorityAttr, decoding: decodingAttr };
 
+// Studio hotspot → CSS focal point. Used by `layout="cover"` and by any `object-cover`
+// class, so blog cards and other class-cropped frames also keep the chosen subject in view.
+const focusFromClass = /(^|\s)object-cover(\s|$)/.test(className ?? '');
 const sanityCoverObjectPosition = (): string | undefined => {
-  if (!isSanityUrl || layout !== 'cover') return undefined;
+  if (!isSanityUrl) return undefined;
   const url = new URL(resolved as string);
   const fpx = url.searchParams.get('fp-x');
   const fpy = url.searchParams.get('fp-y');
@@ -152,7 +155,7 @@ const sanityCoverObjectPosition = (): string | undefined => {
     }
   }
 
-  return `object-position:${Number(fpx) * 100}% ${Number(fpy) * 100}%`;
+  return `object-position:${(Number(fpx) * 100).toFixed(2)}% ${(Number(fpy) * 100).toFixed(2)}%`;
 };
 
 const sanityImageUrl = (variantWidth?: number, variantHeight?: number): string => {
@@ -214,6 +217,10 @@ const cdnLayoutStyle = (): string => {
       if (w) decls.push(`max-width:${w}px`);
       if (aspectRatio) decls.push(`aspect-ratio:${aspectRatio}`);
       break;
+  }
+  if (layout !== 'cover' && focusFromClass) {
+    const position = sanityCoverObjectPosition();
+    if (position) decls.push(position);
   }
   return decls.join(';');
 };
