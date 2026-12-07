@@ -18,6 +18,7 @@
  */
 
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project.ts';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -35,7 +36,7 @@ if (!TOKEN) {
 }
 
 const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID || 'jntapqhj',
+  projectId: elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID),
   dataset: process.env.SANITY_DATASET || 'production',
   apiVersion: '2026-09-15',
   useCdn: false,

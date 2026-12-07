@@ -38,3 +38,5 @@ src/menu-images/new-imgs/
 /new-images/
 .site-snapshot/
 studio/.sanity/
+
+backups/

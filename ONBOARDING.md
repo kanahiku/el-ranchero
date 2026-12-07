@@ -213,8 +213,15 @@ Copy `.env.example` → `.env`. Set the same keys on Vercel (Production + Previe
 | `YELP_API_KEY`              | Optional       | Empty skips Yelp reviews                                  |
 | `YELP_BUSINESS_ID`          | Optional       |                                                           |
 | `YELP_REVIEWS_URL`          | Optional       |                                                           |
+| `AWS_ACCESS_KEY_ID`         | Backup only    | IAM key allowed to write `el-ranchero/*` in the bucket    |
+| `AWS_SECRET_ACCESS_KEY`     | Backup only    | Pair of the key above                                     |
+| `S3_BUCKET`                 | Backup only    | Shared backup bucket (one bucket for all sites)           |
+| `S3_REGION`                 | Backup only    | Defaults to `us-east-1`                                   |
+| `S3_SITE`                   | Backup only    | Must be `el-ranchero` (anything else is refused)          |
 
 **Never put `RESEND_API_KEY` or `TURNSTILE_SECRET` on Vercel.** Those belong on the Worker.
+
+**Sanity backup.** `.github/workflows/sanity-backup.yml` exports the dataset every Sunday 02:00 UTC (and on manual dispatch) to `s3://<S3_BUCKET>/el-ranchero/YYYY-MM-DD/`. Add the GitHub repo secrets `SANITY_PROJECT_ID`, `SANITY_API_TOKEN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET` (optional: `SANITY_DATASET`, `S3_REGION`). Without them the job skips green. The repo is locked to Sanity project `jntapqhj`: `SANITY_PROJECT_ID` and `SANITY_STUDIO_PROJECT_ID` must be unset or that id. Manual run: `npm run sanity:export -- --s3`.
 
 `studio/.env`: `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_HOSTNAME`.
 

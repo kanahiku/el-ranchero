@@ -13,6 +13,7 @@
  * edits survive. Needs SANITY_WRITE_TOKEN.
  */
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project';
 import { menuHubDefaults, menuSharedDefaults } from '../src/data/pages/menu';
 import { menuCategoryPageDefaults } from '../src/data/pages/menuSubPages';
 
@@ -21,7 +22,7 @@ const token = process.env.SANITY_WRITE_TOKEN;
 if (commit && !token) throw new Error('SANITY_WRITE_TOKEN is required with --commit.');
 
 const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID ?? 'jntapqhj',
+  projectId: elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID),
   dataset: process.env.SANITY_DATASET ?? 'production',
   apiVersion: '2026-09-15',
   useCdn: false,

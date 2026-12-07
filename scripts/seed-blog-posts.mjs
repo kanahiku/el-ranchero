@@ -2,11 +2,12 @@
  * Publishes the three launch blog posts to Sanity and removes the old test post.
  *
  * Usage:
- *   node --env-file=.env scripts/seed-blog-posts.mjs
+ *   tsx --env-file=.env scripts/seed-blog-posts.mjs
  */
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project.ts';
 
-const projectId = process.env.SANITY_PROJECT_ID;
+const projectId = elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET;
 const token = process.env.SANITY_WRITE_TOKEN;
 

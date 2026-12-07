@@ -1,9 +1,10 @@
 /**
  * Upload new-images/Menu Photos/ to Sanity and patch the matching menuItem documents.
- * Run: node scripts/upload-menu-photos.mjs
+ * Run: npx tsx scripts/upload-menu-photos.mjs
  */
 
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project.ts';
 import { createReadStream, existsSync } from 'fs';
 import { resolve, basename } from 'path';
 import { fileURLToPath } from 'url';
@@ -20,7 +21,7 @@ if (!TOKEN) {
 }
 
 const client = createClient({
-  projectId: 'jntapqhj',
+  projectId: elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID),
   dataset: 'production',
   apiVersion: '2026-09-15',
   useCdn: false,

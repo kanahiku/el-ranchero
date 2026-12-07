@@ -10,10 +10,11 @@
  * the Studio survive) unless --force is passed. Needs SANITY_WRITE_TOKEN.
  */
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project';
 import { meatOptions, menuCategoryLinks } from '../src/data/menu';
 import { menuItemSeed } from '../src/data/menu-seed';
 
-const projectId = process.env.SANITY_PROJECT_ID ?? 'jntapqhj';
+const projectId = elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_WRITE_TOKEN;
 const commit = process.argv.includes('--commit');

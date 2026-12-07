@@ -2,8 +2,8 @@
  * Upload every photo in latest-images/Images by Page/ to Sanity and place it in its slot.
  * Every file replaces the image currently in its slot (README: "replace every image on the site").
  *
- *   node --env-file=.env scripts/upload-latest-images.mjs --dry-run   # check the mapping, no writes
- *   node --env-file=.env scripts/upload-latest-images.mjs             # upload + patch
+ *   tsx --env-file=.env scripts/upload-latest-images.mjs --dry-run   # check the mapping, no writes
+ *   tsx --env-file=.env scripts/upload-latest-images.mjs             # upload + patch
  *
  * Every photo is resized to max 2000px and compressed before upload (under 100 KB; heroes under 250 KB).
  * Every target path is checked against the live document before anything is uploaded.
@@ -12,6 +12,7 @@
  */
 
 import { createClient } from '@sanity/client';
+import { elRancheroSanityProjectId } from './lib/sanity-project.ts';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -30,7 +31,7 @@ if (!TOKEN) {
 }
 
 const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID || 'jntapqhj',
+  projectId: elRancheroSanityProjectId(process.env.SANITY_PROJECT_ID),
   dataset: process.env.SANITY_DATASET || 'production',
   apiVersion: '2026-09-15',
   useCdn: false,
@@ -335,7 +336,17 @@ const EXPLICIT = {
 
 // Menu item photos follow the file name: menu-<cat>__<slug>.jpg → menuItem-<cat>-<slug>.photo.
 // Each menu sub-page's "hero" file is that page's heroImage.
-const MENU_PAGE_CATS = ['breakfast', 'burritos', 'tacos', 'entrees', 'quesadillas-nachos', 'specials', 'appetizers-sides', 'kids', 'drinks'];
+const MENU_PAGE_CATS = [
+  'breakfast',
+  'burritos',
+  'tacos',
+  'entrees',
+  'quesadillas-nachos',
+  'specials',
+  'appetizers-sides',
+  'kids',
+  'drinks',
+];
 
 function slotFor(rel) {
   if (EXPLICIT[rel]) return EXPLICIT[rel];
@@ -458,10 +469,17 @@ const MAX_SIDES = [2000, 1800, 1600, 1400, 1200];
 const QUALITIES = [82, 76, 70, 64, 58, 52, 46, 40, 34];
 
 async function shrink(path, maxBytes) {
-  const base = await sharp(readFileSync(path)).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer();
+  const base = await sharp(readFileSync(path))
+    .rotate()
+    .resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 92 })
+    .toBuffer();
   let last = base;
   for (const side of MAX_SIDES) {
-    const sized = side === 2000 ? base : await sharp(base).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).toBuffer();
+    const sized =
+      side === 2000
+        ? base
+        : await sharp(base).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).toBuffer();
     for (const quality of QUALITIES) {
       const out = await sharp(sized).jpeg({ quality, mozjpeg: true, progressive: true }).toBuffer();
       last = out;
@@ -523,4 +541,6 @@ for (const [docId, set] of patches) {
   console.log(`  ✓  ${docId} (${Object.keys(set).length} slots)`);
 }
 
-console.log(`\nDone — ${targets.length} slots updated from ${files.length} photos (${assetByHash.size} unique files).\n`);
+console.log(
+  `\nDone — ${targets.length} slots updated from ${files.length} photos (${assetByHash.size} unique files).\n`
+);
