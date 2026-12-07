@@ -80,6 +80,10 @@ const CARD_PITCH = 462;
 const repeatsPerHalf = testimonials.length ? Math.max(1, Math.ceil(2400 / (testimonials.length * CARD_PITCH))) : 0;
 const half = Array.from({ length: repeatsPerHalf }, () => testimonials).flat();
 const doubled = layout === 'grid' ? [] : [...half, ...half];
+
+// Constant scroll speed: loop length grows/shrinks with the number of reviews.
+const SCROLL_SPEED_PX_PER_S = 55;
+const trackDurationS = Math.max(1, Math.round((half.length * CARD_PITCH) / SCROLL_SPEED_PX_PER_S));
 ---
 
 <section
@@ -124,7 +128,7 @@ const doubled = layout === 'grid' ? [] : [...half, ...half];
 
   {/* ── Marquee track ── */}
   <div class:list={['t-mask mt-10 md:mt-16', layout === 'grid' && 'hidden']} aria-label="Customer reviews">
-    <div class="t-track flex items-stretch gap-3">
+    <div class="t-track flex items-stretch gap-3" style={`animation-duration: ${trackDurationS}s`}>
       {
         doubled.map((item) => (
           <TestimonialCard

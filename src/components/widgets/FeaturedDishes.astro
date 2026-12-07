@@ -82,7 +82,10 @@ const subtitleParagraphs = paragraphs(subtitle);
     </div>
 
     {/* Figma 2083:1700 — 416×552 photo tiles; a translucent blurred panel overlays the bottom half. */}
-    <div class="grid w-full grid-cols-1 gap-8 md:grid-cols-3">
+    {/* Desktop: tiles span two shared rows (subgrid) so every overlay matches the tallest one in the row. */}
+    <div
+      class="grid w-full grid-cols-1 gap-8 md:min-h-[552px] md:grid-cols-3 md:grid-rows-[minmax(0,1fr)_minmax(272px,auto)] md:gap-y-0"
+    >
       {
         dishes.map((dish) => {
           const Tile = dish.href ? 'a' : 'article';
@@ -90,7 +93,7 @@ const subtitleParagraphs = paragraphs(subtitle);
             <Tile
               href={dish.href}
               class:list={[
-                'relative block min-h-[480px] w-full overflow-hidden md:aspect-[416/552] md:min-h-0',
+                'relative block min-h-[480px] w-full overflow-hidden md:grid md:min-h-0 md:row-span-2 md:grid-rows-subgrid',
                 dish.href && 'group',
               ]}
             >
@@ -113,7 +116,7 @@ const subtitleParagraphs = paragraphs(subtitle);
                   label={`${dish.title} placeholder`}
                 />
               )}
-              <div class="absolute inset-x-0 bottom-0 z-[1] flex min-h-[49.3%] flex-col items-start gap-3 bg-black/50 p-6 text-left backdrop-blur-[2.5px]">
+              <div class="absolute inset-x-0 bottom-0 z-[1] flex min-h-[49.3%] flex-col items-start gap-3 bg-black/50 p-6 text-left backdrop-blur-[2.5px] md:static md:row-start-2 md:min-h-0">
                 <Heading variant="h3" color="white">
                   {dish.title}
                 </Heading>
