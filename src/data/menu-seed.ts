@@ -80,11 +80,6 @@ export const menuItemSeed: Record<string, SeedMenuItem[]> = {
       description: 'A combination of beans, rice, lettuce, cheese, pico de gallo, guacamole and sour cream.',
     },
     {
-      title: 'Seafood Burrito',
-      section: 'main',
-      description: 'Choose shrimp or fish, combined with rice, beans and Ranchero special sauce.',
-    },
-    {
       title: 'California Burrito',
       section: 'main',
       description: 'Your choice of meat with cheese, fries, guacamole and sour cream.',
@@ -256,12 +251,6 @@ export const menuItemSeed: Record<string, SeedMenuItem[]> = {
       description: 'Mexican street corn.',
     },
     {
-      title: 'Pozole',
-      section: 'weekend',
-      description:
-        'A traditional Mexican soup made with pork and hominy, served with lime, onion, radish and cabbage toppings.',
-    },
-    {
       title: 'Menudo',
       section: 'weekend',
       description:
@@ -365,16 +354,6 @@ export const menuItemSeed: Record<string, SeedMenuItem[]> = {
       title: 'Mexican Sodas',
       section: 'other-drinks',
       description: 'Coke, Fanta and Sprite.',
-    },
-    {
-      title: 'Iced Tea',
-      section: 'other-drinks',
-      description: 'Refreshing iced tea.',
-    },
-    {
-      title: 'Fountain Drinks',
-      section: 'other-drinks',
-      description: 'Various soda options.',
     },
     {
       title: 'Café Mexicano',
