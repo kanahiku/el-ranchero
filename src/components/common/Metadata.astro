@@ -42,7 +42,8 @@ const mergedOg: MetaDataOpenGraph = merge(
   { url: canonical, ...openGraph }
 );
 
-const adaptedOg = await adaptOpenGraphImages(mergedOg, Astro.site);
+const ogBaseUrl = indexable ? Astro.site : new URL(Astro.url.origin);
+const adaptedOg = await adaptOpenGraphImages(mergedOg, ogBaseUrl);
 
 const firstImage = adaptedOg?.images?.[0];
 

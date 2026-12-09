@@ -11,12 +11,12 @@
  *   src/config/schema/business.ts  schema.org extras (price range, credentials)
  */
 export const site = {
-  name: 'El Ranchero',
+  name: 'Taqueria El Ranchero',
   url: 'https://www.elrancherohawaii.com',
   description:
-    'Island-grown produce, never-frozen local ahi, and bowls built the way you like them. Kailua-born since 2006 — six spots on Oahu.',
+    'Enjoy tacos, burritos, Mexican breakfast and margaritas at Taqueria El Ranchero in Wahiawa and Kapolei on Oʻahu.',
   footerTagline:
-    'Fresh, healthy food that tastes worth coming back for — and feels like home. Six locations across Oahu.',
+    'Authentic Mexican food, tacos, burritos and margaritas in Wahiawa and Kapolei on Oʻahu.',
   trailingSlash: false,
 
   /** Cloudflare Worker `sites.slug`. `PUBLIC_SITE_SLUG` in env overrides this. */

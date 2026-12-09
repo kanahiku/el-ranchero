@@ -11,16 +11,16 @@ site:
 # Default SEO metadata
 metadata:
   title:
-    default: El Ranchero
+    default: Taqueria El Ranchero
     template: '%s | El Ranchero'
-  description: 'Island-grown produce, never-frozen local ahi, and bowls built the way you like them. Kailua-born since 2006 — six spots on Oahu.'
+  description: 'Enjoy tacos, burritos, Mexican breakfast and margaritas at Taqueria El Ranchero in Wahiawa and Kapolei on Oʻahu.'
   robots:
     index: true
     follow: true
   openGraph:
-    site_name: El Ranchero
+    site_name: Taqueria El Ranchero
     images:
-      - url: '~/assets/images/og-image.jpg'
+      - url: '/og-image.jpg'
         width: 1200
         height: 630
     type: website

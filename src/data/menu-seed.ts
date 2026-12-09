@@ -251,6 +251,12 @@ export const menuItemSeed: Record<string, SeedMenuItem[]> = {
       description: 'Mexican street corn.',
     },
     {
+      title: 'Pozole',
+      section: 'weekend',
+      description:
+        'A traditional Mexican soup made with pork and hominy, served with lime, onion, radish and cabbage toppings.',
+    },
+    {
       title: 'Menudo',
       section: 'weekend',
       description:

@@ -108,12 +108,13 @@ const apple = await sharp({ create: { width: 180, height: 180, channels: 4, back
 // ── og-image (1200×630) ───────────────────────────────────────────────────────
 const ogBase = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${BRAND_BG}"/>
-  <rect x="318" y="150" width="3" height="330" fill="${BRAND_AMBER}" opacity="0.4"/>
-  <text x="360" y="305" font-family="Georgia,serif" font-size="96" fill="${BRAND_CREAM}">El Ranchero</text>
-  <text x="364" y="372" font-family="Arial,sans-serif" font-size="32" letter-spacing="4" fill="${BRAND_AMBER}">TAQUERIA</text>
+  <rect x="405" y="160" width="3" height="310" fill="${BRAND_AMBER}" opacity="0.4"/>
+  <text x="450" y="295" font-family="Georgia,serif" font-size="84" fill="${BRAND_CREAM}">El Ranchero</text>
+  <text x="454" y="352" font-family="Arial,sans-serif" font-size="30" letter-spacing="6" fill="${BRAND_AMBER}">TAQUERIA</text>
+  <text x="454" y="408" font-family="Arial,sans-serif" font-size="22" letter-spacing="2" fill="${BRAND_CREAM}" opacity="0.8">WAHIAWA  •  KAPOLEI  •  OʻAHU</text>
   <rect x="0" y="610" width="1200" height="4" fill="${BRAND_AMBER}" opacity="0.35"/>
 </svg>`);
-const ogMark = await sharp(mark).resize({ height: 330 }).png().toBuffer();
+const ogMark = await sharp(mark).resize({ height: 300 }).png().toBuffer();
 
 const ico32 = await sharp(await square(32, { radius: 0.1875 }))
   .png()
@@ -124,8 +125,12 @@ await Promise.all([
   sharp(ico32).toFile('public/favicon.ico'),
   sharp(ico32).toFile('public/favicon-32.png'),
   sharp(ogBase)
-    .composite([{ input: ogMark, left: 130, top: 150 }])
+    .composite([{ input: ogMark, left: 115, top: 165 }])
     .jpeg({ quality: 92 })
     .toFile('src/assets/images/og-image.jpg'),
+  sharp(ogBase)
+    .composite([{ input: ogMark, left: 115, top: 165 }])
+    .jpeg({ quality: 92 })
+    .toFile('public/og-image.jpg'),
 ]);
 console.log('✓ favicon.svg ✓ favicon.ico ✓ favicon-32.png ✓ apple-touch-icon.png ✓ og-image.jpg');
