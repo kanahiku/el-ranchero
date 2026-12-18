@@ -24,27 +24,80 @@ const { embed } = Astro.props;
 
 <script>
   const MIN_HEIGHT = 80;
+  const EMBED_SCRIPT_SRC = 'https://www.instagram.com/embed.js';
+  const cleanups: Array<() => void> = [];
+  const boundRoots = new WeakSet<HTMLElement>();
 
-  function settle(root: HTMLElement) {
+  function syncFallback(root: HTMLElement) {
     const frame = root.querySelector('iframe.instagram-media');
     const fallback = root.querySelector<HTMLElement>('[data-ig-fallback]');
     if (!(frame instanceof HTMLIFrameElement)) return;
-    const height = frame.getBoundingClientRect().height;
-    if (height > MIN_HEIGHT) {
-      if (fallback) fallback.hidden = true;
+    frame.hidden = false;
+    if (frame.getBoundingClientRect().height > MIN_HEIGHT && fallback) {
+      fallback.hidden = true;
+    }
+  }
+
+  function observeEmbed(root: HTMLElement) {
+    if (boundRoots.has(root)) return;
+    boundRoots.add(root);
+
+    let resizeObserver: ResizeObserver | undefined;
+    const attachFrameObserver = () => {
+      const frame = root.querySelector('iframe.instagram-media');
+      if (!(frame instanceof HTMLIFrameElement)) return;
+      syncFallback(root);
+      if (!resizeObserver && typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => syncFallback(root));
+      }
+      resizeObserver?.observe(frame);
+    };
+
+    const mutationObserver = new MutationObserver(() => attachFrameObserver());
+    mutationObserver.observe(root, { childList: true, subtree: true });
+    attachFrameObserver();
+
+    cleanups.push(() => {
+      mutationObserver.disconnect();
+      resizeObserver?.disconnect();
+      boundRoots.delete(root);
+    });
+  }
+
+  function processEmbeds() {
+    const api = (window as Window & { instgrm?: { Embeds?: { process?: () => void } } }).instgrm;
+    if (api?.Embeds?.process) {
+      api.Embeds.process();
       return;
     }
-    frame.hidden = true;
+
+    let script = document.querySelector<HTMLScriptElement>('script[src*="instagram.com/embed.js"]');
+    if (!script) {
+      script = document.createElement('script');
+      script.async = true;
+      script.src = EMBED_SCRIPT_SRC;
+      document.body.appendChild(script);
+    }
+    script.addEventListener(
+      'load',
+      () => {
+        const loadedApi = (window as Window & { instgrm?: { Embeds?: { process?: () => void } } }).instgrm;
+        loadedApi?.Embeds?.process?.();
+      },
+      { once: true }
+    );
   }
 
   function boot() {
     const embeds = document.querySelectorAll<HTMLElement>('.blog-instagram-embed');
     if (!embeds.length) return;
-    const api = (window as Window & { instgrm?: { Embeds?: { process?: () => void } } }).instgrm;
-    api?.Embeds?.process?.();
-    window.setTimeout(() => embeds.forEach(settle), 2500);
+    embeds.forEach(observeEmbed);
+    processEmbeds();
   }
 
-  if (document.readyState === 'complete') boot();
-  else window.addEventListener('load', boot, { once: true });
+  document.addEventListener('astro:before-swap', () => {
+    while (cleanups.length) cleanups.pop()?.();
+  });
+  document.addEventListener('astro:page-load', boot);
+  if (document.readyState !== 'loading') boot();
 </script>
