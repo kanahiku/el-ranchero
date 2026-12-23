@@ -34,10 +34,13 @@ export default defineConfig({
   trailingSlash: 'never',
   adapter: vercel({
     edgeMiddleware: true,
+    // /api/revalidate waits for Sanity's CDN before it rebuilds pages.
+    maxDuration: 60,
     isr: {
-      expiration: 60 * 5,
+      // Safety net only: publishing in Sanity refreshes the affected pages through /api/revalidate.
+      expiration: 60 * 60,
       bypassToken: isrBypassToken,
-      exclude: [/^\/api(\/|$)/, '/sitemap.xml', '/robots.txt'],
+      exclude: [/^\/api(\/|$)/, '/sitemap.xml', '/rss.xml', '/robots.txt'],
     },
   }),
 

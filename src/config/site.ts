@@ -15,8 +15,7 @@ export const site = {
   url: 'https://www.elrancherohawaii.com',
   description:
     'Enjoy tacos, burritos, Mexican breakfast and margaritas at Taqueria El Ranchero in Wahiawa and Kapolei on Oʻahu.',
-  footerTagline:
-    'Authentic Mexican food, tacos, burritos and margaritas in Wahiawa and Kapolei on Oʻahu.',
+  footerTagline: 'Authentic Mexican food, tacos, burritos and margaritas in Wahiawa and Kapolei on Oʻahu.',
   trailingSlash: false,
 
   /** Cloudflare Worker `sites.slug`. `PUBLIC_SITE_SLUG` in env overrides this. */

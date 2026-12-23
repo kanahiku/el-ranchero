@@ -2,6 +2,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getSitemapEntries } from '~/lib/content';
+import { FEED_CACHE_CONTROL } from '~/lib/cacheControl';
 import { canonicalSiteOrigin, isIndexableHost } from '~/lib/indexing';
 
 function escapeXml(value: string) {
@@ -25,7 +26,7 @@ export const GET: APIRoute = async ({ request }) => {
       status: 200,
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=0, must-revalidate',
+        'Cache-Control': FEED_CACHE_CONTROL,
         'X-Robots-Tag': 'noindex, nofollow',
       },
     });
@@ -51,7 +52,7 @@ ${urls}
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'Cache-Control': FEED_CACHE_CONTROL,
     },
   });
 };

@@ -75,13 +75,15 @@ export async function getNavigationContent(): Promise<NavigationContent> {
   return hidePagesFromUi(ensureLegalFooterLinks(navigationData));
 }
 
-export async function getBlogPostSlugs(): Promise<string[]> {
-  return getSanityBlogPostSlugs().catch(() => [] as string[]);
+/** Slugs of all published posts, or only those linked to one of `relatedPages`. */
+export async function getBlogPostSlugs(relatedPages?: string[]): Promise<string[]> {
+  return getSanityBlogPostSlugs(relatedPages).catch(() => [] as string[]);
 }
 
 const pageModules = import.meta.glob('/src/pages/**/*.astro');
 
-function getDiscoveredStaticPaths(): string[] {
+/** Every fixed route, read from the page files. */
+export function getStaticPagePaths(): string[] {
   const paths: string[] = [];
   for (const file of Object.keys(pageModules)) {
     if (file.includes('/[') || file.endsWith('/404.astro') || file.includes('/api/')) continue;
@@ -108,7 +110,7 @@ export interface SitemapEntry {
 export async function getSitemapEntries(): Promise<SitemapEntry[]> {
   const [sanityEntries, staticPaths] = await Promise.all([
     getSanitySitemapContent().catch(() => []),
-    Promise.resolve(getDiscoveredStaticPaths()),
+    Promise.resolve(getStaticPagePaths()),
   ]);
 
   const map = new Map<string, string | undefined>();
@@ -119,11 +121,6 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
   }
 
   return [...map.entries()].map(([path, lastmod]) => ({ path, lastmod }));
-}
-
-export async function getPublicContentPaths(): Promise<string[]> {
-  const entries = await getSitemapEntries();
-  return entries.map((entry) => entry.path);
 }
 
 export function getBlogPermalink(slug: string): string {

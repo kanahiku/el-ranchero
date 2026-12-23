@@ -2,7 +2,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { timingSafeEqual } from 'node:crypto';
-import { getPublicContentPaths } from '~/lib/content';
+import { getBlogPostSlugs, getStaticPagePaths } from '~/lib/content';
+import { getPathsForDocument, type ChangedDocument } from '~/lib/content/revalidatePaths';
 
 /**
  * Sanity webhook (Manage → API → Webhooks):
@@ -11,11 +12,31 @@ import { getPublicContentPaths } from '~/lib/content';
  * Header: Authorization: Bearer <SANITY_REVALIDATE_SECRET>
  * Trigger: Create / Update / Delete
  * Filter: !(_id in path("drafts.**"))
- * Projection: {_id,_type,"slug": slug.current}
+ * Projection: {_id, _type, from, "slug": coalesce(slug.current, slug), "previousSlug": before().slug.current,
+ *   "relatedPages": coalesce(relatedPages, []), "previousRelatedPages": before().relatedPages}
  *
- * On publish, this refreshes cached HTML (ISR) and /sitemap.xml so new
- * blogs and page edits go live without a Vercel rebuild.
+ * On publish, this refreshes the cached HTML (ISR) of the pages that show the
+ * changed document (see revalidatePaths.ts), without a Vercel rebuild.
  */
+
+/**
+ * Wait before rebuilding, so pages do not pick up pre-publish content from Sanity's CDN
+ * or from the shared query cache. Must stay above SHARED_QUERY_TTL_MS and well under
+ * Sanity's 30s webhook timeout.
+ */
+const REVALIDATE_DELAY_MS = 8_000;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+async function readChangedDocument(request: Request): Promise<ChangedDocument | null> {
+  try {
+    const body = await request.json();
+    return body && typeof body._type === 'string' ? body : null;
+  } catch {
+    return null;
+  }
+}
 
 function secretsEqual(provided: string, expected: string) {
   const a = Buffer.from(provided);
@@ -57,23 +78,30 @@ export const POST: APIRoute = async ({ request }) => {
   const secret = import.meta.env.SANITY_REVALIDATE_SECRET || '';
   const bypassToken = import.meta.env.ISR_BYPASS_TOKEN || '';
 
-  if (!secret || !secretsEqual(bearerToken(request), secret)) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (!secret || !secretsEqual(bearerToken(request), secret)) return json({ error: 'Unauthorized' }, 401);
+  if (!bypassToken) return json({ error: 'ISR_BYPASS_TOKEN is not configured' }, 500);
 
-  if (!bypassToken) {
-    return new Response(JSON.stringify({ error: 'ISR_BYPASS_TOKEN is not configured' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  const doc = await readChangedDocument(request);
+  if (!doc) return json({ error: 'Expected a JSON body with _type. Check the webhook projection.' }, 400);
+
+  let waited = false;
+  const waitForSanityCdn = async () => {
+    if (waited) return;
+    waited = true;
+    await new Promise((resolve) => setTimeout(resolve, REVALIDATE_DELAY_MS));
+  };
+
+  const paths = await getPathsForDocument(doc, {
+    staticPaths: getStaticPagePaths(),
+    getBlogSlugs: async (relatedPages) => {
+      await waitForSanityCdn();
+      return getBlogPostSlugs(relatedPages);
+    },
+  });
+  if (!paths.length) return json({ type: doc._type, revalidated: 0, results: [] });
+  await waitForSanityCdn();
 
   const origin = new URL(request.url).origin;
-  const paths = [...new Set([...(await getPublicContentPaths()), '/sitemap.xml'])];
-
   const results = await Promise.all(
     paths.map(async (path) => {
       try {
@@ -88,14 +116,5 @@ export const POST: APIRoute = async ({ request }) => {
     })
   );
 
-  return new Response(
-    JSON.stringify({
-      revalidated: results.length,
-      results,
-    }),
-    {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    }
-  );
+  return json({ type: doc._type, revalidated: results.length, results });
 };

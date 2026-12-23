@@ -1,5 +1,5 @@
 import type { MenuCategoryPageContent, MenuHubContent, MenuSharedContent } from '../../../data/pages/menu';
-import { sanityClient } from '../../sanity/client';
+import { fetchShared, sanityClient } from '../../sanity/client';
 import { resolveContentImage } from '../../sanity/image';
 import type { MenuCategory, MenuItem, MeatOption } from '../types';
 import { type FetchedImage, IMAGE_PROJECTION, withResolvedImage } from './shared';
@@ -63,7 +63,7 @@ export async function getSanityMenuCategoryPage(slug: string): Promise<Partial<M
 }
 
 export async function getSanityMenuShared(): Promise<Partial<MenuSharedContent> | null> {
-  return sanityClient.fetch(/* groq */ `
+  return fetchShared(/* groq */ `
     *[_type == "menuPagesContent" && _id == "singleton-menu-pages"][0]{
       orderLocations[]{name, address, buttonText, buttonHref},
       footnoteBefore, footnoteLink{text, href}, footnoteAfter,
@@ -163,7 +163,7 @@ function normalizeMenuItem(item: FetchedMenuItem, section: string): MenuItem | n
 }
 
 export async function getSanityMenuCategories(): Promise<MenuCategory[]> {
-  const content = await sanityClient.fetch<FetchedMenuContent>(MENU_QUERY);
+  const content = await fetchShared<FetchedMenuContent>(MENU_QUERY);
   const categories = (content.categories ?? []).filter((category) => category._id && category.title);
   const items = content.items ?? [];
 
@@ -216,7 +216,7 @@ const MEAT_OPTIONS_QUERY = /* groq */ `
 `;
 
 export async function getSanityMeatOptions(): Promise<MeatOption[]> {
-  const docs = await sanityClient.fetch<Array<{ name?: string; description?: string }>>(MEAT_OPTIONS_QUERY);
+  const docs = await fetchShared<Array<{ name?: string; description?: string }>>(MEAT_OPTIONS_QUERY);
   return (docs ?? [])
     .filter((doc) => doc.name?.trim())
     .map((doc) => ({ name: doc.name!.trim(), description: doc.description?.trim() ?? '' }));

@@ -1,5 +1,5 @@
 import { PRIMARY_CTA_HREF, PRIMARY_CTA_LABEL } from '../../../config/cta';
-import { sanityClient } from '../../sanity/client';
+import { fetchShared, sanityClient } from '../../sanity/client';
 import { resolveContentImage } from '../../sanity/image';
 import type { BlogPost } from '../types';
 import { type FetchedImage } from './shared';
@@ -161,7 +161,7 @@ const BLOG_POSTS_RELATED_TO_QUERY = /* groq */ `
 `;
 
 export async function getSanityBlogPosts(): Promise<BlogPost[]> {
-  const posts = await sanityClient.fetch<SanityBlogPost[]>(BLOG_POSTS_QUERY);
+  const posts = await fetchShared<SanityBlogPost[]>(BLOG_POSTS_QUERY);
   return (posts ?? []).filter((post) => post?.slug && post?.title).map(normalizeBlogPost);
 }
 
@@ -177,7 +177,8 @@ export async function getSanityBlogPostsRelatedTo(pageSlug: string): Promise<Blo
 }
 
 const BLOG_POST_SLUGS_QUERY = /* groq */ `
-  *[_type == "blogPost" && !(_id in path("drafts.**")) && defined(slug.current)].slug.current
+  *[_type == "blogPost" && !(_id in path("drafts.**")) && defined(slug.current)
+    && ($relatedPages == null || count(relatedPages[@ in $relatedPages]) > 0)].slug.current
 `;
 
 export interface SitemapContentEntry {
@@ -213,7 +214,7 @@ export async function getSanitySitemapContent(): Promise<SitemapContentEntry[]> 
   return entries;
 }
 
-export async function getSanityBlogPostSlugs(): Promise<string[]> {
-  const slugs = await sanityClient.fetch<string[]>(BLOG_POST_SLUGS_QUERY);
+export async function getSanityBlogPostSlugs(relatedPages?: string[]): Promise<string[]> {
+  const slugs = await sanityClient.fetch<string[]>(BLOG_POST_SLUGS_QUERY, { relatedPages: relatedPages ?? null });
   return (slugs ?? []).filter((slug): slug is string => typeof slug === 'string' && slug.length > 0);
 }

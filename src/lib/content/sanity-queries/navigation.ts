@@ -1,4 +1,4 @@
-import { sanityClient } from '../../sanity/client';
+import { fetchShared } from '../../sanity/client';
 import { resolveContentImage } from '../../sanity/image';
 import type { NavigationContent, NavLink, NavSubLink } from '../types';
 import { type FetchedImage, normalizeWebsiteCopy } from './shared';
@@ -127,7 +127,7 @@ function normalizeFooter(footer: NavigationContent['footer']): NavigationContent
 }
 
 export async function getSanityNavigationContent(): Promise<NavigationContent> {
-  const nav = await sanityClient.fetch<FetchedNavigationContent>(NAVIGATION_QUERY);
+  const nav = await fetchShared<FetchedNavigationContent>(NAVIGATION_QUERY);
   if (!nav.header || !nav.footer) {
     throw new Error('Sanity navigation/footer singletons are not published yet.');
   }

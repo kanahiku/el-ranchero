@@ -5,6 +5,7 @@ import { getRssString } from '@astrojs/rss';
 import { APP_BLOG } from 'astrowind:config';
 import { getBlogPosts } from '~/lib/content';
 import { site, siteOrigin } from '~/config/site';
+import { FEED_CACHE_CONTROL } from '~/lib/cacheControl';
 
 export const GET = async () => {
   if (!APP_BLOG.isEnabled) {
@@ -35,6 +36,7 @@ export const GET = async () => {
   return new Response(rss, {
     headers: {
       'Content-Type': 'application/xml',
+      'Cache-Control': FEED_CACHE_CONTROL,
     },
   });
 };

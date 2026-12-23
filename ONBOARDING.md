@@ -239,13 +239,16 @@ GTM and Search Console are **not** env vars — they go in `src/config/site.ts`.
 
 Webhook (instant publish, no rebuild):
 
-| Field         | Value                                     |
-| ------------- | ----------------------------------------- |
-| URL           | `https://clientdomain.com/api/revalidate` |
-| Method        | `POST`                                    |
-| Trigger       | Create, Update, Delete                    |
-| Filter        | `!(_id in path("drafts.**"))`             |
-| Authorization | `Bearer <SANITY_REVALIDATE_SECRET>`       |
+| Field         | Value                                                                                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL           | `https://clientdomain.com/api/revalidate`                                                                                                                                                    |
+| Method        | `POST`                                                                                                                                                                                       |
+| Trigger       | Create, Update, Delete                                                                                                                                                                       |
+| Filter        | `!(_id in path("drafts.**"))`                                                                                                                                                                |
+| Projection    | `{_id, _type, from, "slug": coalesce(slug.current, slug), "previousSlug": before().slug.current, "relatedPages": coalesce(relatedPages, []), "previousRelatedPages": before().relatedPages}` |
+| Authorization | `Bearer <SANITY_REVALIDATE_SECRET>`                                                                                                                                                          |
+
+Only the pages that show the changed document are refreshed. The map is `src/lib/content/revalidatePaths.ts`: update it when a page starts using another document type. Pages also refresh hourly on their own; `/sitemap.xml` and `/rss.xml` every 5 minutes.
 
 ---
 

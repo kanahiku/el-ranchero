@@ -6,7 +6,7 @@ import type { AboutContent } from '../../../data/pages/about';
 import type { LocationsHubContent, LocationsSubPageContent } from '../../../data/pages/locations';
 import type { EventsHubContent, EventsSubPageContent } from '../../../data/pages/events';
 import type { CateringHubContent, CateringSubPageContent } from '../../../data/pages/catering';
-import { sanityClient } from '../../sanity/client';
+import { fetchShared, sanityClient } from '../../sanity/client';
 import { resolveContentImage } from '../../sanity/image';
 import type { ContentImage } from '../types';
 import { type FetchedImage, IMAGE_PROJECTION, withResolvedImage } from './shared';
@@ -66,7 +66,7 @@ const LOCATION_CARD_PROJECTION = /* groq */ `
 `;
 
 export async function getSanityBlogIndex(): Promise<Partial<BlogIndexContent> | null> {
-  return sanityClient.fetch<Partial<BlogIndexContent> | null>(/* groq */ `
+  return fetchShared<Partial<BlogIndexContent> | null>(/* groq */ `
     *[_type == "blogIndexContent" && _id == "singleton-blog-index"][0]{
       seoTitle, seoDescription, heading, emptyText, ctaTitle, ctaSubtitle, ctaButton{text, href},
       backLabel, relatedHeading, postCtaTitle, postCtaSubtitle, postCtaButton{text, href}
@@ -299,7 +299,7 @@ const EVENTS_BLOCKS_PROJECTION = /* groq */ `
 `;
 
 export async function getSanityEventsHub(): Promise<Partial<EventsHubContent> | null> {
-  const doc = await sanityClient.fetch<
+  const doc = await fetchShared<
     (Record<string, unknown> & { blocks?: Array<Record<string, unknown>>; instagramTiles?: FetchedImage[] }) | null
   >(/* groq */ `
     *[_type == "eventsContent" && _id == "singleton-events"][0]{

@@ -1,4 +1,4 @@
-import { sanityClient } from '../../sanity/client';
+import { fetchShared } from '../../sanity/client';
 import type { Testimonial } from '../types';
 
 // ─── Testimonials ─────────────────────────────────────────────────────────────
@@ -36,6 +36,6 @@ function normalizeTestimonial(doc: SanityTestimonial): Testimonial | null {
 }
 
 export async function getSanityTestimonials(): Promise<Testimonial[]> {
-  const docs = await sanityClient.fetch<SanityTestimonial[]>(TESTIMONIALS_QUERY);
+  const docs = await fetchShared<SanityTestimonial[]>(TESTIMONIALS_QUERY);
   return (docs ?? []).map(normalizeTestimonial).filter((item): item is Testimonial => Boolean(item));
 }
